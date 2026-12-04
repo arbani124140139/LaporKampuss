@@ -22,6 +22,14 @@ import kotlinproject.shared.generated.resources.compose_multiplatform
 @Composable
 fun App() {
     MaterialTheme {
-        FormLaporan()
+        var diForm by remember { mutableStateOf(false) }
+        val daftar by PenyimpananLaporan.daftar.collectAsState()
+
+        Column(Modifier.safeContentPadding()) {
+            Button(onClick = { diForm = !diForm }) {
+                Text(if (diForm) "Lihat daftar" else "Lapor")
+            }
+            if (diForm) FormLaporanScreen() else DaftarLaporan(daftar, onPilih = { })
+        }
     }
 }
