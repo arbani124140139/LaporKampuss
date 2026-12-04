@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Button
-
+import androidx.compose.runtime.LaunchedEffect
 @Composable
 fun KolomTeks(
     label: String,

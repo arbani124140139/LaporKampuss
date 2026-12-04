@@ -12,12 +12,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material3.MaterialTheme
-
+import androidx.compose.runtime.LaunchedEffect
 @Composable
 fun FormLaporanScreen(
+    selesai: () -> Unit,
     vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() }
 ) {
     val state by vm.uiState.collectAsState()
+    LaunchedEffect(state.pesan) {
+        if (state.pesan != null) selesai()
+    }
+    // isi Column dan seterusnya tetap sama
     Column(
         Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)

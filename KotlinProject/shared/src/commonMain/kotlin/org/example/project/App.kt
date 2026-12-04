@@ -15,21 +15,40 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.painterResource
-
+import androidx.navigation.compose.NavHost
+import kotlinx.serialization.Serializable
 import kotlinproject.shared.generated.resources.Res
 import kotlinproject.shared.generated.resources.compose_multiplatform
+import androidx.compose.foundation.layout.safeContentPadding
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 
 @Composable
 fun App() {
     MaterialTheme {
-        var diForm by remember { mutableStateOf(false) }
-        val daftar by PenyimpananLaporan.daftar.collectAsState()
-
-        Column(Modifier.safeContentPadding()) {
-            Button(onClick = { diForm = !diForm }) {
-                Text(if (diForm) "Lihat daftar" else "Lapor")
+        val nav = rememberNavController()
+        NavHost(
+            navController = nav,
+            startDestination = RuteBeranda,
+            modifier = Modifier.safeContentPadding()
+        ) {
+            composable<RuteBeranda> {
+                LayarDaftar(
+                    bukaDetail = { id -> nav.navigate(RuteDetail(id)) },
+                    bukaForm = { nav.navigate(RuteForm) }
+                )
             }
-            if (diForm) FormLaporanScreen() else DaftarLaporan(daftar, onPilih = { })
+            composable<RuteDetail> { entry ->
+                val rute: RuteDetail = entry.toRoute()
+                LayarDetail(id = rute.id, kembali = { nav.popBackStack() })
+            }
+            composable<RuteForm> {
+                FormLaporanScreen(selesai = { nav.popBackStack() })
+            }
+            composable<RuteAsisten> { Text("Asisten AI, diisi di Modul 9") }
+            composable<RuteProfil> { Text("Profil") }
         }
     }
 }
