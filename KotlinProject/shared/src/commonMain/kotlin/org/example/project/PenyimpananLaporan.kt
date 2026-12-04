@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 object PenyimpananLaporan {
+    fun isi(baru: List<Laporan>) { _daftar.value = baru }
     private val contoh = listOf(
         Laporan(1, "AC mati", "GKU 2 R305"),
         Laporan(2, "Proyektor rusak", "Lab Komputer 1"),

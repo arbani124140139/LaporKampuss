@@ -2,14 +2,17 @@ package org.example.project
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.delay
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+val sumberBersama = SumberLaporanJaringan()
 
-class FormLaporanViewModel : ViewModel() {
+class FormLaporanViewModel(
+    private val sumber: Sumber<Laporan> = sumberBersama
+) : ViewModel() {
     private val _uiState = MutableStateFlow(FormLaporanUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -20,12 +23,19 @@ class FormLaporanViewModel : ViewModel() {
         _uiState.update { it.copy(lokasi = teks) }
 
     fun kirim() {
-        if (!_uiState.value.bisaKirim) return
+        val s = _uiState.value
+        if (!s.bisaKirim) return
         viewModelScope.launch {
-            _uiState.update { it.copy(sedangMengirim = true) }
-            delay(800)
-            PenyimpananLaporan.tambah(_uiState.value.judul, _uiState.value.lokasi)
-            _uiState.value = FormLaporanUiState(pesan = "Laporan terkirim")
+            _uiState.value = s.copy(sedangMengirim = true, pesan = null)
+            _uiState.value = try {
+                sumber.kirim(Laporan(0, s.judul, s.lokasi))
+                PenyimpananLaporan.tambah(s.judul, s.lokasi)
+                FormLaporanUiState(pesan = "Laporan terkirim")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                s.copy(sedangMengirim = false, pesan = pesanUntuk(e))
+            }
         }
     }
 }
