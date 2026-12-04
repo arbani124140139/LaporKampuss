@@ -1,54 +1,83 @@
 package org.example.project
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-import androidx.navigation.compose.NavHost
-import kotlinx.serialization.Serializable
-import kotlinproject.shared.generated.resources.Res
-import kotlinproject.shared.generated.resources.compose_multiplatform
-import androidx.compose.foundation.layout.safeContentPadding
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-
+import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.compose.material3.Button
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 @Composable
 fun App() {
     MaterialTheme {
         val nav = rememberNavController()
-        NavHost(
-            navController = nav,
-            startDestination = RuteBeranda,
-            modifier = Modifier.safeContentPadding()
-        ) {
-            composable<RuteBeranda> {
-                LayarDaftar(
-                    bukaDetail = { id -> nav.navigate(RuteDetail(id)) },
-                    bukaForm = { nav.navigate(RuteForm) }
-                )
+        val entry by nav.currentBackStackEntryAsState()
+        val tabs = listOf(
+            "Beranda" to RuteBeranda,
+            "Asisten" to RuteAsisten,
+            "Profil" to RuteProfil
+        )
+
+        Scaffold(bottomBar = {
+            NavigationBar {
+                tabs.forEach { (label, rute) ->
+                    NavigationBarItem(
+                        selected = entry?.destination?.hasRoute(rute::class) == true,
+                        onClick = { pindahTab(nav, rute) },
+                        icon = { Text("•") },
+                        label = { Text(label) }
+                    )
+                }
             }
-            composable<RuteDetail> { entry ->
-                val rute: RuteDetail = entry.toRoute()
-                LayarDetail(id = rute.id, kembali = { nav.popBackStack() })
+        }) { padding ->
+            NavHost(
+                navController = nav,
+                startDestination = RuteBeranda,
+                modifier = Modifier.padding(padding)
+            ) {
+                composable<RuteBeranda> {
+                    LayarDaftar(
+                        bukaDetail = { id -> nav.navigate(RuteDetail(id)) },
+                        bukaForm = { nav.navigate(RuteForm) }
+                    )
+                }
+                composable<RuteDetail> { backStackEntry ->
+                    val rute: RuteDetail = backStackEntry.toRoute()
+                    LayarDetail(id = rute.id, kembali = { nav.popBackStack() })
+                }
+                composable<RuteForm> {
+                    FormLaporanScreen(selesai = { nav.popBackStack() })
+                }
+                composable<RuteAsisten> { Text("Asisten AI, diisi di Modul 9") }
+                composable<RuteProfil> {
+                    var angka by rememberSaveable { mutableStateOf(0) }
+                    Button(onClick = { angka++ }) { Text("Profil: $angka") }
+                }
             }
-            composable<RuteForm> {
-                FormLaporanScreen(selesai = { nav.popBackStack() })
-            }
-            composable<RuteAsisten> { Text("Asisten AI, diisi di Modul 9") }
-            composable<RuteProfil> { Text("Profil") }
         }
+    }
+}
+
+fun pindahTab(nav: NavController, rute: Any) {
+    nav.navigate(rute) {
+        popUpTo(nav.graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+
     }
 }

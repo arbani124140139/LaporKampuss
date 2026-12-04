@@ -22,7 +22,7 @@ fun FormLaporanScreen(
     LaunchedEffect(state.pesan) {
         if (state.pesan != null) selesai()
     }
-    // isi Column dan seterusnya tetap sama
+
     Column(
         Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
