@@ -21,6 +21,10 @@ import androidx.compose.material3.Button
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 @Composable
 fun App() {
     MaterialTheme {
@@ -56,9 +60,16 @@ fun App() {
                     )
                 }
                 composable<RuteDetail> { backStackEntry ->
-                    val rute: RuteDetail = backStackEntry.toRoute()
-                    LayarDetail(id = rute.id, kembali = { nav.popBackStack() })
+                    val id = backStackEntry.toRoute<RuteDetail>().id
+                    val vm = viewModel { DetailViewModel(id) }
+                    val state by vm.uiState.collectAsState()
+                    LayarDetail(
+                        state,
+                        kembali = { nav.popBackStack() },
+                        ubahStatus = { PenyimpananLaporan.ubahStatus(id) }
+                    )
                 }
+
                 composable<RuteForm> {
                     FormLaporanScreen(selesai = { nav.popBackStack() })
                 }
@@ -66,6 +77,12 @@ fun App() {
                 composable<RuteProfil> {
                     var angka by rememberSaveable { mutableStateOf(0) }
                     Button(onClick = { angka++ }) { Text("Profil: $angka") }
+                }
+                composable(
+                    "detail/{itemId}",
+                    arguments = listOf(navArgument("itemId") { type = NavType.IntType })
+                ) {
+                    Text("Detail rute string")
                 }
             }
         }
@@ -78,6 +95,6 @@ fun pindahTab(nav: NavController, rute: Any) {
             saveState = true
         }
         launchSingleTop = true
-
+        restoreState = true
     }
 }

@@ -1,18 +1,25 @@
 package org.example.project
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 @Composable
-fun LayarDetail(id: Int, kembali: () -> Unit) {
-    Column(Modifier.padding(16.dp)) {
+fun LayarDetail(state: DetailUiState, kembali: () -> Unit, ubahStatus: () -> Unit) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(onClick = kembali) { Text("Kembali") }
-        Text("Detail laporan #$id", fontSize = 24.sp)
+        when (state) {
+            DetailUiState.Memuat -> CircularProgressIndicator()
+            DetailUiState.TidakDitemukan -> Text("Laporan tidak ditemukan")
+            is DetailUiState.Ada -> {
+                Text(state.laporan.judul)
+                Text(state.laporan.lokasi)
+                Text("Status: ${state.laporan.status}")
+                Button(onClick = ubahStatus) { Text("Ubah status") }
+
+            }
+        }
     }
 }
